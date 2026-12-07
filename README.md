@@ -27,3 +27,13 @@ JS-Syntax sowie Chromium-UI- und Simulationsfluss (18 Spieltage, zweite Karriere
 ## GitHub Pages
 
 Das Repository bleibt privat. Wenn das GitHub-Abo Pages aus privaten Repositories erlaubt, kann ein berechtigter Nutzer unter Settings > Pages > Deploy from a branch > main / (root) aktivieren. Vor Freigabe prüfen, ob die Spielseite öffentlich sein darf. Die Spielstände sind lokal; keine sensiblen Daten im Quellcode speichern. Kein Echtgeldbetrieb.
+
+
+## Build 0.2 – Fußballwelt und lokale Kaderpakete
+
+- 20 reale Ligen, 396 Vereinsnamen, 11 Länder aus Startelf 1 (historischer Stand 2025/26 bzw. 2025). Zusätzlich bleibt die bisherige fiktive Alpenliga mit stabilen IDs 0–9 erhalten.
+- Quellen: https://github.com/Startelf-game/startelf-game.github.io/blob/main/world-data.js und world-data-extra.js, rating-data.js (OpenFootball public domain); Vereinsstärken sind Schätzungen aus dem alten Weltmodell, keine EAFC-Ratings.
+- Jedes neue Karriereprofil nutzt nur seine eigene Liga mit Hin- und Rückrunde. Auf-/Abstiege, Pokale und dynamische Kaderentwicklung der KI-Vereine folgen separat.
+- Spieler-Datenpakete: im Karrierestart oder Einstellungen eine berechtigt nutzbare CSV/JSON lokal importieren. CSV-Beispiel: club_name,short_name,player_positions,overall,potential,age,sofifa_id,value_eur,wage_eur. JSON: Array von Spielerobjekten oder {"players":[...]}. Original-OVR und Potenzial werden übernommen; fehlende Potenziale bleiben beim OVR, fehlende Vertrags- und Finanzwerte werden geschätzt. Unvollständige Kader (<11, kein Torwart oder <10 Feldspieler) bleiben simuliert. Datenpaket bleibt im Browser; keine Serverübertragung, kein EA-/SoFIFA-Datensatz in GitHub. Ein neues Datenpaket ändert bestehende Karrieren nicht; die alte Paketdatei kann erneut importiert werden, aber bestehende Karriereverknüpfungen bleiben an ihre ursprüngliche Paket-ID gebunden. Importierte Startkader sind in der Ligatabelle anklickbar, für KI-Vereine nicht voll dynamisch simuliert. Transfermarkt nutzt geeignete importierte Spieler und bei Bedarf klar gekennzeichnete simulierte Spieler.
+- SoFIFA API: https://sofifa.com/document (nichtkommerziell, weitere Anforderungen). EA-Daten und Vereinsrechte vor kommerzieller Nutzung klären.
+- Tests: JavaScript-Kompilierung, 21 Ligaspielpläne, CSV-Zuordnung und Dubletten, importierter Testkader, vier komplette Saisonen (AT 22, ENG 46, ARG 58, Demo 18), Saisonwechsel und Speicherformat mittels JS-Testadapter. Keine echte Geräte-/Browser-Installation getestet.
