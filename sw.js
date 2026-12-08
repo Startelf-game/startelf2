@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='startelf2-v0.7';
+const CACHE='startelf2-v0.7.1';
 const ASSETS=[
  './','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png',
  './player-portraits.js','./assets/player-portraits-youth.webp','./assets/player-portraits-senior.webp',
