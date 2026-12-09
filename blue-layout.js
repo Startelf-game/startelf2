@@ -324,7 +324,7 @@ function blueInfrastructure(c,academy){
     <div>${blueIcon(icon)}<span>${label}</span><div class="facility-meter" aria-hidden="true">${Array.from({length:4},(_,i)=>`<i class="${i<value?"filled":""}"></i>`).join("")}</div><b>${value}/4</b></div>`).join("")}</div>`;
 }
 function blueClub(c){
-  const a=ensureAcademy(c), talents=(a.roster.length?a.roster:a.candidates).slice().sort((x,y)=>y.pot-x.pot).slice(0,2);
+  const a=ensureAcademy(c), talents=(a.roster.length?a.roster:[...a.candidates,...(a.extraCandidates||[])]).slice().sort((x,y)=>y.pot-x.pot).slice(0,2);
   const wages=c.players.reduce((sum,p)=>sum+(p.wage||0),0)*12;
   const academyRows=talents.length?talents.map(p=>`<div class="talent-mini">${portraitButton(p)}<div><b>${esc(p.name)}</b>
     <span>${esc(p.pos)} · ${p.age} Jahre</span></div><div class="talent-potential"><small>Potenzial</small><b>${p.pot}</b></div></div>`).join("")
@@ -341,7 +341,7 @@ function blueClub(c){
     ${bluePanel("stadium","Infrastruktur",blueInfrastructure(c,a),blueLink("Stadion & Medizin","infrastructure-open"))}
     <div class="blue-grid blue-halves club-overview">
       ${bluePanel("people","Mitarbeiter",blueManager()+'<p class="small muted">Co-Trainer</p>',blueLink("Gegneranalyse öffnen","coach-advice"),"club-staff")}
-      ${bluePanel("school","Jugendakademie",academyRows+`<p class="card-empty">${a.roster.length} in Ausbildung · ${a.candidates.length} zur Auswahl</p>`,blueLink("Jugendakademie öffnen","academy-open",'data-to="roster"'))}
+      ${bluePanel("school","Jugendakademie",academyRows+`<p class="card-empty">${a.roster.length} in Ausbildung · ${a.candidates.length+(a.extraCandidates?.length??0)} zur Auswahl</p>`,blueLink("Jugendakademie öffnen","academy-open",'data-to="roster"'))}
       ${bluePanel("target","Vereinsziele",blueGoals(c))}
     </div>
     ${c.retired?.length?bluePanel("people","Karriere beendet",
