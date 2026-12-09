@@ -134,7 +134,11 @@ function blueCentral(c){
   const mainAction=`<button class="blue-main-action" data-act="${call[1]}">${blueIcon("play")}<span>${call[0]}</span>${blueIcon("chevron")}</button>`;
   const form=`<div class="blue-form-line"><span>Aktuelle Form</span>${blueForm(c.results.slice(-5))}</div>`;
   const fixtureCard=fixture?bluePanel("calendar","Nächstes Spiel",`${blueFixture(fixture,c)}
-    <div class="fixture-caption">${blueIcon("trophy")}<span>${esc(blueFixtureLabel(c))}</span></div>`,active?"":blueLink("Gegneranalyse","coach-advice"),"central-next"):
+    <div class="fixture-caption">${blueIcon("trophy")}<span>${esc(blueFixtureLabel(c))}</span></div>
+    ${active?"":`<div class="coach-quick-actions">
+      ${btn("Vorschlag übernehmen","coach-apply","","primary")}
+      ${btn("Gegneranalyse","coach-advice","","ghost")}
+    </div>`}`,"","central-next"):
     bluePanel("calendar","Nächstes Spiel",'<p class="card-empty">Die Saison ist abgeschlossen.</p>',"","central-next");
   return `${blueHero(c,"",form+mainAction,"central-hero")}
     <div class="blue-grid central-overview">

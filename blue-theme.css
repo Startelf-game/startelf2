@@ -653,3 +653,30 @@ body:has(.academy-page), #app:has(.academy-page), #overlay:has(.academy-modal) {
   box-shadow:inset 0 0 15px #fff9,0 6px 15px #244a7370;
 }
 .trophy-showcase .trophy-art { filter:drop-shadow(0 5px 4px #26486f75); }
+
+.coach-quick-actions { display:grid; gap:4px; margin-top:6px; min-width:0; }
+.coach-quick-actions .button {
+  min-height:36px; min-width:0; padding:5px 6px; white-space:normal;
+  font-size:clamp(11px,3vw,15px); line-height:1.2;
+}
+body:has(.coach-modal), #overlay:has(.coach-modal) { touch-action:pan-y; }
+body:has(.coach-modal) .toast { z-index:19; pointer-events:none; }
+.modal-bg.coach-modal-bg {
+  grid-template: minmax(0,1fr) / minmax(0,1fr);
+  padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right))
+    max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+}
+.modal.coach-modal {
+  display:flex; flex-direction:column; gap:8px;
+  width:min(100%,540px); min-width:0; max-height:100%;
+  padding:clamp(12px,3.8vw,22px); overflow:hidden; overflow-wrap:anywhere;
+}
+.coach-modal > h2 { flex:none; margin:0; font-size:clamp(17px,5vw,25px); }
+.coach-content { min-height:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior-y:contain; touch-action:pan-y; }
+.coach-opponent { display:flex; align-items:center; gap:8px; }
+.coach-opponent > div { min-width:0; display:grid; }
+.coach-opponent .club-badge { flex:none; }
+.coach-content :is(.coach-metrics,.coach-xi) { grid-template-columns:repeat(auto-fit,minmax(min(100%,104px),1fr)); }
+.coach-content h3 { margin-top:8px; }
+.coach-dialog-actions { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:6px; }
+.coach-dialog-actions .button { padding-inline:7px; white-space:normal; line-height:1.2; }
