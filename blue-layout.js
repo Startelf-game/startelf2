@@ -399,7 +399,8 @@ function blueMatch(c){
       <div class="blue-stack">${blueMatchStats(m)}${m.done?"":blueMatchActions(m)+blueSpeeds()}</div></div>`;
   }
   const action=m.done?"Zur Vereinszentrale":playing?"Pause":"Spiel fortsetzen";
-  return `${blueMatchScore(c,m)}${body}<div class="match-footer">
+  const instant=m.done?"":btn("Sofort simulieren","instant","","primary wide");
+  return `${blueMatchScore(c,m)}${instant}${body}<div class="match-footer">
     <button class="blue-main-action" data-act="${m.done?"finish-view":"toggle-match"}">${blueIcon("play")}<span>${action}</span>${blueIcon("chevron")}</button>
-    ${m.done?"":btn("Sofort simulieren","instant","","ghost")}</div>`;
+    </div>`;
 }
