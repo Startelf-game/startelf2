@@ -36,7 +36,7 @@ function blueBrand(){
 }
 function blueHeader(back="home",caption="",c=null){
   return `<header class="blue-header">${blueBrand()}${caption?`<span class="desktop-only header-caption">${esc(caption)}</span>`:""}
-    <div class="topright">${c?`<button class="header-icon" data-act="career-inbox" aria-label="Posteingang">${blueIcon("mail")}${c.event?'<i class="unread-dot"></i>':""}</button>`
+    <div class="topright">${c?`<button class="header-icon" data-act="career-inbox" aria-label="Posteingang">${blueIcon("mail")}${c.event||c.inbox?.some(m=>!m.read)?'<i class="unread-dot"></i>':""}</button>`
       :`<span class="coin" aria-label="Manager-Coins">◇ ${num(data.profile.coins)}</span>`}
       <button class="header-icon" data-act="go" data-to="settings" aria-label="Einstellungen">${blueIcon("gear")}</button>
       ${back!=="home"?`<button class="header-icon" data-act="go" data-to="${back}" aria-label="Zurück">←</button>`:""}
@@ -134,7 +134,7 @@ function blueCentral(c){
   const mainAction=`<button class="blue-main-action" data-act="${call[1]}">${blueIcon("play")}<span>${call[0]}</span>${blueIcon("chevron")}</button>`;
   const form=`<div class="blue-form-line"><span>Aktuelle Form</span>${blueForm(c.results.slice(-5))}</div>`;
   const fixtureCard=fixture?bluePanel("calendar","Nächstes Spiel",`${blueFixture(fixture,c)}
-    <div class="fixture-caption">${blueIcon("trophy")}<span>${esc(blueFixtureLabel(c))}</span></div>`,"","central-next"):
+    <div class="fixture-caption">${blueIcon("trophy")}<span>${esc(blueFixtureLabel(c))}</span></div>`,active?"":blueLink("Gegneranalyse","coach-advice"),"central-next"):
     bluePanel("calendar","Nächstes Spiel",'<p class="card-empty">Die Saison ist abgeschlossen.</p>',"","central-next");
   return `${blueHero(c,"",form+mainAction,"central-hero")}
     <div class="blue-grid central-overview">
@@ -199,7 +199,8 @@ function bluePlayerDetail(c,isMatch=false){
     <div class="selected-name">${rest.length?`<span>${esc(first)}</span>`:""}<h3>${esc(name)}</h3>
       <span class="pos-pill">${esc(p.pos)}</span><b class="selected-rating"><small>GES</small>${p.r}</b></div>
     <div class="selected-facts">${blueRows([["calendar","Alter",p.age+" Jahre"],["fitness","Fitness",p.fitness+" %"],
-      ["coins","Marktwert",blueMoney(marketValue(p))],["news","Vertrag",p.contract+" Mon."]])}</div>
+      ["coins","Marktwert",blueMoney(marketValue(p))],["news","Vertrag",p.contract+" Mon."],
+      ["ball","Saisonminuten",(p.minutesSeason===c.season?p.seasonMinutes??0:0)+" Min."]])}</div>
     <div class="player-skills"><div>${traits.length?`${blueIcon("star")}<strong>Stärken</strong> ${traits.slice(0,3).map(([name])=>`<span>${esc(name)}</span>`).join("")}`
       :`<strong>Potenzial</strong><span>${p.pot??p.r}</span>`}</div>${action}</div>
     </section>`;
@@ -334,7 +335,7 @@ function blueClub(c){
     </div>
     ${bluePanel("stadium","Infrastruktur",blueInfrastructure(c,a),blueLink("Stadion & Medizin","infrastructure-open"))}
     <div class="blue-grid blue-halves club-overview">
-      ${bluePanel("people","Mitarbeiter",blueManager(),"","club-staff")}
+      ${bluePanel("people","Mitarbeiter",blueManager()+'<p class="small muted">Co-Trainer</p>',blueLink("Gegneranalyse öffnen","coach-advice"),"club-staff")}
       ${bluePanel("school","Jugendakademie",academyRows+`<p class="card-empty">${a.roster.length} in Ausbildung · ${a.candidates.length} zur Auswahl</p>`,blueLink("Jugendakademie öffnen","academy-open",'data-to="roster"'))}
       ${bluePanel("target","Vereinsziele",blueGoals(c))}
     </div>

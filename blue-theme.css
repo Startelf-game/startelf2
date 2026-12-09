@@ -610,3 +610,15 @@ body { display:flex; flex-direction:column; height:var(--app-height,100dvh); min
 @container fit-screen (min-width:500px) {
   .cup-round-dense .cup-pairs { display:grid; grid-template-columns:repeat(auto-fit,minmax(225px,1fr)); gap:0 7px; }
 }
+
+.coach-metrics,.coach-xi,.inbox-messages { display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,115px),1fr));margin-block:8px; }
+.coach-metrics>div,.coach-xi>span { background:#e9f5ffb3;border-radius:8px;padding:5px 7px;line-height:1.2; }
+.coach-metrics>div { display:grid;gap:2px; }
+.coach-metrics span,.coach-xi b { font-size:.8em;color:#315274; }
+.coach-reasons { margin-block:7px;padding-inline-start:20px; }
+.coach-reasons li { margin-block:3px; }
+.inbox-messages { grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr)); }
+.inbox-message { display:grid;gap:2px;justify-items:start;text-align:start;padding:7px;white-space:normal;overflow-wrap:anywhere; }
+.inbox-message :is(span,small) { font-size:.83em;color:#315274; }
+.inbox-tools label { margin:0; }
+.inbox-tools select { width:auto; }
