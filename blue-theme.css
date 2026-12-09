@@ -635,3 +635,21 @@ body:has(.academy-page), #app:has(.academy-page), #overlay:has(.academy-modal) {
 .inbox-message :is(span,small) { font-size:.83em;color:#315274; }
 .inbox-tools label { margin:0; }
 .inbox-tools select { width:auto; }
+
+.shop-balance { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:5px 12px; }
+.shop-balance span { color:var(--muted); font-size:.86em; }
+.shop-tabs { margin-block:8px; gap:5px; }
+.shop-tabs .button { flex:1 1 min(100%,108px); min-width:0; }
+.shop-articles { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr)); gap:8px; }
+.shop-article { display:grid; grid-template-rows:auto 1fr auto; gap:6px; min-width:0; }
+.shop-article h3 { margin:0; font-size:clamp(15px,4vw,20px); }
+.shop-article button { justify-self:start; }
+.shop-modal { min-width:0; }
+.shop-modal select { width:100%; min-width:0; }
+.shop-status p+p { margin-top:5px; }
+.outfit-preview.touchline { filter:saturate(1.35) hue-rotate(25deg) contrast(1.15); }
+.trophy-showcase .panel {
+  border-color:#c8efff; background:radial-gradient(ellipse at top,#f7fcff,#cbe5fb 57%,#82abd0);
+  box-shadow:inset 0 0 15px #fff9,0 6px 15px #244a7370;
+}
+.trophy-showcase .trophy-art { filter:drop-shadow(0 5px 4px #26486f75); }

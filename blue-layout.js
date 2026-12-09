@@ -331,7 +331,8 @@ function blueClub(c){
   return `${blueHero(c,"",`<p class="club-league-line">${blueIcon("trophy")}${esc(careerLeagueName(c))}</p>`)}
     <div class="blue-grid blue-halves">
       ${bluePanel("building","Vereinsprofil",blueRows([["trophy","Liga",careerLeagueName(c)],["ball","Spiele",c.stats.played],["star","Titel",c.trophies.length]]))}
-      ${bluePanel("coins","Finanzen",blueRows([["wallet","Budget",blueMoney(c.budget)],["people","Gehälter / Jahr",blueMoney(wages)],["stadium","Heimspieleinnahmen",blueMoney(c.matchdayIncome??0)]]))}
+      ${bluePanel("coins","Finanzen",blueRows([["wallet","Budget",blueMoney(c.budget)],["people","Gehälter / Jahr",blueMoney(wages)],["stadium","Heimspieleinnahmen",blueMoney(c.matchdayIncome??0)],
+        ...(c.shop?.stadiumGames>0?[["stadium","Stadion-Aktion",c.shop.stadiumGames+" Heimspiele"]]:[])]))}
     </div>
     ${bluePanel("stadium","Infrastruktur",blueInfrastructure(c,a),blueLink("Stadion & Medizin","infrastructure-open"))}
     <div class="blue-grid blue-halves club-overview">
