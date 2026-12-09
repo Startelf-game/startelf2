@@ -210,6 +210,9 @@ function blueBench(c){
     "blue-squad-player",`data-id="${esc(p.id)}"`,p.id===bluePlayerId?"selected":"")).join("")}</div>`
     :'<p class="card-empty">Keine Spieler auf der Ersatzbank.</p>',"","bench-panel");
 }
+function blueSquadBoard(c,isMatch=false){
+  return `<div class="squad-board">${blueFormation(c,isMatch)}${bluePlayerDetail(c,isMatch)}</div>`+blueBench(c);
+}
 function blueSquadSummary(c){
   const n=c.players.length||1;
   const age=c.players.reduce((sum,p)=>sum+p.age,0)/n;
@@ -248,17 +251,16 @@ function blueTransfers(c){
     .slice(-5).reverse();
   return `${blueHero(c,"",blueMetrics([["coins","Transferbudget",blueMoney(c.budget)],["wallet","Kaderwert",blueMoney(sum)],
     ["people","Gehälter / Jahr",blueMoney(wages)]]))}
-    ${bluePanel("star","Wunschliste",shortlist.length?shortlist.map(p=>blueTransferRow(c,p,"wishlist")).join(""):
-      '<p class="card-empty">Spieler über das Plus im Scout-Bericht hinzufügen.</p>')}
-    ${bluePanel("swap","Verhandlungen",offer?`${blueTransferRow(c,offer,"departure")}${btn("Transferangebot öffnen","show-event","","primary")}`:
+    <div class="transfer-pairs transfer-overview">${bluePanel("swap","Verhandlungen",offer?`${blueTransferRow(c,offer,"departure")}${btn("Transferangebot öffnen","show-event","","primary")}`:
       '<p class="card-empty">Derzeit gibt es keine offenen Angebote.</p>')}
     ${bluePanel("exit","Abgänge",recent.length?`<ul class="news-list">${recent.slice(-3).reverse().map(p=>`<li><b>${esc(p.name)}</b><span>${esc(blueMoney(p.fee))} · Saison ${p.season}</span></li>`).join("")}</ul>`
       :'<p class="card-empty">Bisher sind keine Abgänge erfasst.</p>')}
     ${bluePanel("swap","Transfers anderer Vereine",worldTransfers.length?`<ul class="news-list">${worldTransfers.map(t=>
       `<li><b>${esc(t.name)} · ${blueMoney(t.fee)}</b><span>${esc(club(t.from)[0])} → ${esc(club(t.to)[0])}</span></li>`).join("")}</ul>`:
-      '<p class="card-empty">Die KI-Vereine handeln im Sommer und zur Saisonhälfte.</p>')}
-    ${bluePanel("scout","Scout-Bericht",c.market.length?c.market.map(p=>blueTransferRow(c,p,"scout")).join(""):
-      '<p class="card-empty">Keine Angebote verfügbar.</p>',btn("Neue Suche","refresh-market","","ghost glass-title-action"))}`;
+      '<p class="card-empty">Die KI-Vereine handeln im Sommer und zur Saisonhälfte.</p>')}</div>
+    <div class="transfer-pairs ${shortlist.length>=3?"transfer-paired-lists":""}">${bluePanel("star","Wunschliste",shortlist.length?shortlist.map(p=>blueTransferRow(c,p,"wishlist")).join(""):
+      '<p class="card-empty">Spieler über das Plus im Scout-Bericht hinzufügen.</p>')}${bluePanel("scout","Scout-Bericht",c.market.length?c.market.map(p=>blueTransferRow(c,p,"scout")).join(""):
+      '<p class="card-empty">Keine Angebote verfügbar.</p>',btn("Neue Suche","refresh-market","","ghost glass-title-action"))}</div>`;
 }
 
 let blueCompetitionsOpen=false;
@@ -294,6 +296,8 @@ function blueCupTimeline(c,t){
     ${plan?`<ol class="cup-timeline">${plan}</ol>`:""}</section>`;
 }
 function blueCompetitions(c){
+  if(blueCompetitionsOpen)return `<div class="competition-detail-view">
+    ${btn("← Wettbewerbsübersicht","competition-back","","ghost")}${competitionsWorld(c)}</div>`;
   const fixture=nextFixture(c), cup=blueDomesticCup(c);
   return `${blueHero(c)}
     ${fixture?bluePanel("calendar","Nächstes Spiel",`<div class="competition-fixture">${blueFixture(fixture)}
@@ -307,8 +311,7 @@ function blueCompetitions(c){
       ${bluePanel("calendar","Kalender",blueCalendar(c),blueLink("Spielplan öffnen","open-league-fixtures"))}
       ${bluePanel("target","Saisonziele",blueGoals(c))}
     </div>
-    <details class="panel glass-panel competition-details" id="competition-details" ${blueCompetitionsOpen?"open":""}>
-      <summary>Alle Wettbewerbe und Saisonarchiv</summary>${competitionsWorld(c)}</details>`;
+    ${btn("Alle Wettbewerbe und Saisonarchiv","competition-open",'data-to="league"',"ghost")}`;
 }
 
 function blueInfrastructure(c,academy){
@@ -366,7 +369,7 @@ function blueScene(c,m){
       <h2>${esc(title)}</h2><p>${esc(last?.text||"Das Spiel beginnt.")}</p></div></section>`;
 }
 function blueTicker(m,all=false){
-  return bluePanel("news",all?"Spielverlauf":"Liveticker",`<ol class="blue-ticker" aria-live="${playing?"off":"polite"}">${m.feed.slice(0,all?80:8).map((f,i)=>{
+  return bluePanel("news",all?"Spielverlauf":"Liveticker",`<ol class="blue-ticker${all?" blue-ticker-full":""}" aria-live="${playing?"off":"polite"}">${m.feed.slice(0,all?80:8).map((f,i)=>{
     const goal=/^(TOR!|Tor für)/.test(f.text), swap=f.text.startsWith("Wechsel:"), shot=/Torwart|schießt/.test(f.text), interval=/Halbzeit|Abpfiff/.test(f.text);
     return `<li class="${goal?"is-goal":i===0?"is-latest":""}"><time>${f.min}′</time>${blueIcon(goal?"ball":swap?"swap":shot?"target":interval?"speed":"tactics")}
       <span>${esc(f.text)}</span></li>`;
@@ -412,7 +415,7 @@ function blueMatch(c){
     (m.done?btn("Zur Vereinszentrale","finish-view","","primary wide"):"");
   let body;
   switch(blueMatchTab){
-    case "lineup":body=blueFormation(c,true)+bluePlayerDetail(c,true)+blueBench(c);break;
+    case "lineup":body=blueSquadBoard(c,true);break;
     case "tactics":body=tactics(c,true);break;
     case "stats":body=blueMatchStats(m);break;
     case "history":body=blueTicker(m,true);break;
@@ -421,7 +424,7 @@ function blueMatch(c){
   }
   const action=m.done?"Zur Vereinszentrale":playing?"Pause":"Spiel fortsetzen";
   const instant=m.done?"":btn("Sofort simulieren","instant","","primary wide");
-  return `${blueMatchScore(c,m)}${instant}${body}<div class="match-footer">
+  return `<div class="match-view ${blueMatchTab==="live"?"match-view-live":""}">${blueMatchScore(c,m)}${instant}<div class="match-view-body">${body}</div><div class="match-footer">
     <button class="blue-main-action" data-act="${m.done?"finish-view":"toggle-match"}">${blueIcon("play")}<span>${action}</span>${blueIcon("chevron")}</button>
-    </div>`;
+    </div></div>`;
 }

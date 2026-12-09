@@ -1,125 +1,88 @@
-'use strict';
+"use strict";
 
-const screenPages = new Map();
-const fitLayouts = new Map();
-let fitFrame = 0;
-const fitObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(scheduleFitScreens) : null;
+const fitLayouts=new Map();
+let fitFrame=0;
+const fitObserver=typeof ResizeObserver==="function"?new ResizeObserver(scheduleFitScreens):null;
 
-function showFitPage(layout, index) {
-  const page = Math.max(0, Math.min(index, layout.count - 1));
-  layout.viewport.scrollLeft = page * layout.width;
-  layout.viewport.scrollTop = 0;
-  layout.previous.disabled = page === 0;
-  layout.next.disabled = page === layout.count - 1;
-  layout.label.textContent = `${page + 1} / ${layout.count}`;
-  screenPages.set(layout.key, page);
+function layoutFitScreen({root,viewport,content}){
+  const modal=root.classList.contains("modal");
+  if(modal)root.style.removeProperty("height");
+  const width=viewport.clientWidth, height=viewport.clientHeight;
+  if(!width||!height)return;
+  const maxWidth=width*2.6;
+  function sizeAt(scale){
+    const layoutWidth=Math.min(width/scale,maxWidth);
+    content.style.width=`${layoutWidth}px`;
+    const contentHeight=Math.max(content.scrollHeight,content.offsetHeight)*scale;
+    const contentWidth=Math.max(content.scrollWidth,layoutWidth)*scale;
+    return {layoutWidth,contentHeight,contentWidth};
+  }
+  let scale=1, size=sizeAt(1);
+  if(size.contentHeight>height||size.contentWidth>width+.25){
+    let low=0,high=1;
+    // Allow dense layouts to reflow into more columns before reducing their visual size.
+    for(let i=0;i<10;i++){
+      const candidate=(high+low)/2;
+      const footprint=sizeAt(candidate);
+      if(footprint.contentHeight<=height-1&&footprint.contentWidth<=width+.25)low=candidate;
+      else high=candidate;
+    }
+    scale=low||.0005;
+    size=sizeAt(scale);
+  }
+  const inset=Math.max(0,(width-size.contentWidth)/2);
+  content.style.transform=`translateX(${inset}px) scale(${scale})`;
+  if(modal)root.style.height=`${root.offsetHeight-height+Math.ceil(size.contentHeight)}px`;
 }
 
-function layoutFitScreen(layout) {
-  const {root, viewport, content, controls} = layout;
-  if (!root.isConnected) return;
-  const modal = root.classList.contains('modal');
-  if (modal) root.style.removeProperty('height');
-  controls.hidden = true;
-  content.classList.remove('fit-paged');
-  content.removeAttribute('style');
-  viewport.scrollLeft = 0;
-  const natural = content.getBoundingClientRect().height;
-  const available = viewport.clientHeight;
-  const scale = natural ? Math.min(1, available / natural) : 1;
-  layout.width = viewport.getBoundingClientRect().width;
-  layout.count = 1;
-  if (scale >= .80 || !layout.width || !available) {
-    content.style.transform = `scale(${scale})`;
-    if (modal && available && natural) root.style.height = `${Math.ceil(root.offsetHeight - available + natural * scale)}px`;
-    showFitPage(layout, 0);
-    return;
-  }
-
-  controls.hidden = false;
-  content.classList.add('fit-paged');
-  const height = viewport.clientHeight;
-  const width = layout.width;
-  const density = height < 300 ? .76 : .88;
-  function applyColumns(zoom) {
-    Object.assign(content.style, {
-      zoom,
-      height: `${Math.floor(height / zoom)}px`,
-      width: `${width / zoom}px`,
-      columnWidth: `${width / zoom}px`,
-    });
-  }
-  applyColumns(density);
-  // Keep the entire footprint of indivisible blocks on one page, including on short screens.
-  const unbroken = [...content.querySelectorAll('button, input, select, tr, .blue-hero, .selected-player, .academy-player, .tile, .portrait-detail, .item, figure')];
-  const largest = Math.max(height, ...unbroken.filter(node=>!node.closest('details:not([open])'))
-    .map(node=>Math.max(0,...[...node.getClientRects()].map(rect=>rect.height))));
-  if (largest > height) applyColumns(density * height / (largest + 2));
-  layout.count = Math.max(1, Math.ceil((viewport.scrollWidth - 1) / width));
-  controls.hidden = layout.count === 1;
-  showFitPage(layout, screenPages.get(layout.key) ?? 0);
-}
-
-function scheduleFitScreens() {
+function scheduleFitScreens(){
   cancelAnimationFrame(fitFrame);
-  fitFrame = requestAnimationFrame(() => {
-    for (const [root, layout] of fitLayouts) {
-      if (root.isConnected) layoutFitScreen(layout);
-      else {
+  fitFrame=requestAnimationFrame(()=>{
+    for(const [root,layout] of fitLayouts){
+      if(root.isConnected)layoutFitScreen(layout);
+      else{
         fitObserver?.unobserve(root);
+        fitObserver?.unobserve(layout.content);
         fitLayouts.delete(root);
       }
     }
   });
 }
 
-function fitScreen(root, key) {
-  if (!root) return;
-  const viewport = document.createElement('div');
-  viewport.className = 'fit-viewport';
-  const content = document.createElement('div');
-  content.className = 'fit-flow';
-  const controls = document.createElement('nav');
-  controls.className = 'fit-controls';
-  controls.setAttribute('aria-label', 'Seitenwechsel');
-  controls.innerHTML = '<button type="button" aria-label="Vorherige Seite">‹</button><output aria-live="polite"></output><button type="button" aria-label="Nächste Seite">›</button>';
-  const [previous, label, next] = controls.children;
-  const title = root.classList.contains('modal') ? root.firstElementChild : null;
-  for (const node of [...root.childNodes]) if (node !== title) content.append(node);
-  root.classList.add('fixed-fit');
+function syncFitHeight(){
+  const viewport=window.visualViewport;
+  if(viewport?.scale===1)document.documentElement.style.setProperty("--app-height",`${viewport.height}px`);
+  scheduleFitScreens();
+}
+function fitScreen(root){
+  if(!root)return;
+  const viewport=document.createElement("div");
+  viewport.className="fit-viewport";
+  const content=document.createElement("div");
+  content.className="fit-flow";
+  const title=root.classList.contains("modal")?root.firstElementChild:null;
+  for(const node of [...root.childNodes])if(node!==title)content.append(node);
+  root.classList.add("fixed-fit");
   viewport.append(content);
-  root.append(viewport, controls);
-  const layout = {root, viewport, content, controls, previous, label, next, key, width:0, count:1};
-  for (const element of fitLayouts.keys()) if (!element.isConnected) {
+  root.append(viewport);
+  const layout={root,viewport,content};
+  for(const [element,previous] of fitLayouts)if(!element.isConnected){
     fitObserver?.unobserve(element);
+    fitObserver?.unobserve(previous.content);
     fitLayouts.delete(element);
   }
-  fitLayouts.set(root, layout);
-  fitObserver?.observe(root);
-  previous.onclick = () => showFitPage(layout, (screenPages.get(key) ?? 0) - 1);
-  next.onclick = () => showFitPage(layout, (screenPages.get(key) ?? 0) + 1);
-  viewport.addEventListener('focusin', event => revealFitElement(event.target));
+  fitLayouts.set(root,layout);
   layoutFitScreen(layout);
+  fitObserver?.observe(root);
+  fitObserver?.observe(content);
 }
 
-function revealFitElement(element) {
-  const layout = [...fitLayouts.values()].find(item => item.viewport.contains(element));
-  if (!layout || layout.count < 2) return;
-  const left = element.getBoundingClientRect().left - layout.viewport.getBoundingClientRect().left + layout.viewport.scrollLeft;
-  showFitPage(layout, Math.floor((left + 1) / layout.width));
-}
-
-window.addEventListener('resize', scheduleFitScreens);
-window.visualViewport?.addEventListener('resize', () => {
-  const {height, scale} = window.visualViewport;
-  if (scale === 1) document.documentElement.style.setProperty('--app-height', `${height}px`);
-  scheduleFitScreens();
-});
-document.addEventListener('toggle', event => {
-  if (!event.target.matches?.('details')) return;
-  scheduleFitScreens();
-  if (event.target.open) requestAnimationFrame(() => revealFitElement(event.target));
-}, true);
+window.addEventListener("resize",scheduleFitScreens);
+window.visualViewport?.addEventListener("resize",syncFitHeight);
+syncFitHeight();
+document.addEventListener("toggle",event=>{
+  if(event.target.matches?.("details"))scheduleFitScreens();
+},true);
 for (const name of ['gesturestart','gesturechange']) {
   document.addEventListener(name, event => event.preventDefault(), {passive:false});
 }
