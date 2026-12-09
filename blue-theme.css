@@ -487,6 +487,23 @@ html { height:100%; overflow:hidden; }
 body { display:flex; flex-direction:column; height:var(--app-height,100dvh); min-height:0; overflow:hidden; overscroll-behavior:none; touch-action:none; }
 #app { flex:1; min-height:0; touch-action:none; overflow:hidden; }
 #overlay { touch-action:none; }
+body:has(.academy-page), #app:has(.academy-page), #overlay:has(.academy-modal) { touch-action:pan-y; }
+.academy-page, .modal.academy-modal {
+  overflow-y:auto; overflow-x:hidden; overscroll-behavior-y:contain; touch-action:pan-y;
+}
+.academy-page { flex:1 1 0; min-height:0; grid-auto-rows:max-content; }
+.academy-page .academy-tabs { overflow:visible; }
+.modal.academy-modal {
+  min-width:0; max-height:min(calc(var(--app-height,100dvh) - 36px),740px);
+  overflow-wrap:anywhere;
+}
+.academy-modal .academy-history { max-height:none; overflow:visible; }
+.academy-page .page-head :is(h2,.muted,.back), .academy-page>.academy-note {
+  color:#f5fbff;text-shadow:0 1px 3px #183650;
+}
+.academy-page .academy-player .button,
+.academy-page .academy-tabs button { white-space:normal; }
+.academy-page .academy-ratings span { color:var(--muted); }
 #app > .shell { height:100%; min-height:0; }
 #app > .shell > :is(header,.blue-navigation) { flex-shrink:0; }
 .fixed-fit { display:flex; flex-direction:column; flex:1; min-height:0; overflow:clip; padding-block:6px max(5px,env(safe-area-inset-bottom)); gap:4px; }
@@ -508,11 +525,7 @@ body { display:flex; flex-direction:column; height:var(--app-height,100dvh); min
 .transfer-pairs { display:grid; align-items:start; gap:clamp(5px,1.3vw,12px); }
 @container fit-screen (min-width:550px) {
   .transfer-pairs { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .academy-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
   .modal .fit-flow > .stack { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr)); }
-}
-@container fit-screen (min-width:790px) {
-  .academy-list { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }
 .table-wrap { overflow:visible; }
 .table-wrap table { width:100%; table-layout:fixed; }
