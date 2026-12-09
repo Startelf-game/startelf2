@@ -1,8 +1,8 @@
 'use strict';
-const CACHE='startelf2-v0.8.1';
+const CACHE='startelf2-v0.8.2';
 const ASSETS=[
  './','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png',
- './blue-theme.css','./blue-layout.js','./assets/blue-stadium.webp',
+ './blue-theme.css','./blue-layout.js','./screen-fit.js','./assets/blue-stadium.webp',
  './player-portraits.js','./assets/player-portraits-youth.webp','./assets/player-portraits-senior.webp',
 ];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
