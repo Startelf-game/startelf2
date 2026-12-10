@@ -285,12 +285,12 @@ function academyShopStatus(c,a){
 function renderTrophyRoom(trophies){
   const profile=data.profile;
   const showcase=profile.vitrine==="showcase";
-  const shelf=trophies.length?trophies.map(t=>`<div class="panel item"><h3>${esc(t.name)}</h3>
+  const shelf=trophies.length?trophies.map(t=>`<div class="panel item trophy-card"><h3>${esc(t.name)}</h3>
     ${trophyFigure(trophyKey(t))}<p class="muted small">${esc(club(t.club)[0])} · Saison ${t.season} · ${esc(t.career)}</p></div>`).join(""):
     `<div class="panel empty"><div class="hero-image portrait-block" style="--art:var(--trophy)"></div>
       <p>Dein erster sportlich gewonnener Titel wartet auf dich.</p></div>`;
   const choice=profile.owned.includes("showcase")?`<div class="row wrap">
     ${btn("Standard","equip",`data-type="vitrine" data-id="default" aria-pressed="${!showcase}"`,showcase?"ghost":"primary")}
     ${btn("Pokalvitrine","equip",`data-type="vitrine" data-id="showcase" aria-pressed="${showcase}"`,showcase?"primary":"ghost")}</div>`:"";
-  return page("Trophäenraum","",choice+`<div class="grid2 trophy-display${showcase?" trophy-showcase":""}">${shelf}</div>`,"hub");
+  return page("Trophäenraum","",choice+`<div class="trophy-display${showcase?" trophy-showcase":""}">${shelf}</div>`,"hub","","trophy-room");
 }

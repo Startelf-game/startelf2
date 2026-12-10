@@ -487,11 +487,12 @@ html { height:100%; overflow:hidden; }
 body { display:flex; flex-direction:column; height:var(--app-height,100dvh); min-height:0; overflow:hidden; overscroll-behavior:none; touch-action:none; }
 #app { flex:1; min-height:0; touch-action:none; overflow:hidden; }
 #overlay { touch-action:none; }
-body:has(.academy-page), #app:has(.academy-page), #overlay:has(.academy-modal) { touch-action:pan-y; }
-.academy-page, .modal.academy-modal {
+body:has(.scroll-page), #app:has(.scroll-page), #overlay:has(.academy-modal) { touch-action:pan-y; }
+.scroll-page, .modal.academy-modal {
   overflow-y:auto; overflow-x:hidden; overscroll-behavior-y:contain; touch-action:pan-y;
 }
-.academy-page { flex:1 1 0; min-height:0; grid-auto-rows:max-content; }
+.scroll-page { flex:1 1 0; min-height:0; }
+.academy-page { grid-auto-rows:max-content; }
 .academy-page .academy-tabs { overflow:visible; }
 .modal.academy-modal {
   min-width:0; max-height:min(calc(var(--app-height,100dvh) - 36px),740px);
@@ -682,3 +683,16 @@ body:has(.coach-modal) .toast { z-index:19; pointer-events:none; }
 .coach-dialog-actions .button { padding-inline:7px; white-space:normal; line-height:1.2; }
 
 .academy-extra-heading { color:#f5fbff; text-shadow:0 1px 3px #183650; }
+
+#update-notice:not([hidden]) { display:flex; flex:none; flex-wrap:wrap; align-items:center; justify-content:center; gap:5px 12px; padding:6px 10px; background:#123b65; color:white; font-size:13px; }
+#update-notice .button { min-height:32px; padding:4px 8px; }
+
+
+.trophy-room .page-head h2, .trophy-room > .back { color:#f5fbff; text-shadow:0 1px 3px #183650; }
+.trophy-display { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr)); gap:14px; margin-top:12px; }
+.trophy-card { display:grid; align-content:start; gap:9px; min-width:0; padding:16px; }
+.trophy-card h3 { margin:0; font-size:clamp(18px,5vw,24px); overflow-wrap:anywhere; }
+.trophy-card > p { font-size:14px; overflow-wrap:anywhere; }
+.trophy-card .trophy-art.large { height:clamp(145px,44vw,205px); }
+.trophy-card .trophy-art .competition-trophy { max-width:225px; }
+.trophy-card .trophy-credit { font-size:11px; }
